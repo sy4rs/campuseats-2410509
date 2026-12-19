@@ -42,3 +42,15 @@ I kept the suggested Firebase Authentication structure, including AuthProvider, 
 
 - One thing the AI got wrong and how I fixed it: 
 ChatGPT initially treated my Recently Viewed Vendors feature as something that needed to be implemented and tested again. However, my earlier project already contained the basic feature. I asked ChatGPT to check my uploaded ZIP file again, and it identified that the existing implementation was already working. We then focused only on the additional Week 5 requirement of storing recently viewed vendors separately for each user.
+
+## Week 6
+- Tool(s):None
+- What I asked for:
+- What I kept, changed or rejected, and why:
+- One thing the AI got wrong and how I fixed it:
+
+## Week 7
+- Tool(s):ChatGPT
+- What I asked for:I asked ChatGPT to help me implement the Week 7 CampusEats features. These included user profiles and roles, vendor applications, admin approval, vendor dashboards, menu management, order management and Firestore Security Rules. I also needed help connecting these features with my existing Firebase Authentication and Firestore implementation. I asked for help setting up different test accounts to check the student, vendor and admin roles.
+- What I kept, changed or rejected, and why:I kept the suggested implementation for user profiles, role-based routing, vendor applications and admin approval. I also used the suggested vendor dashboard and menu management structure to allow vendors to manage their shops and menu items. For order management, I kept the implementation that allowed vendors to view incoming orders and update their status. I also added Firestore Security Rules to control access based on user roles and ownership. I adjusted the vendor ownership information in Firestore so my second test account could manage its assigned shop while my main account remained an admin.
+- One thing the AI got wrong and how I fixed it:ChatGPT's initial troubleshooting did not immediately identify that the vendor dashboard issue was caused by the shop's ownerUid not matching the second test account's Firebase Authentication UID. I checked the vendor document in Firestore and corrected the ownerUid to match the second account. After that, the vendor dashboard displayed the correct shop.

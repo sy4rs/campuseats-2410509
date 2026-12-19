@@ -31,3 +31,27 @@ This orders collection is located at the root level as orders are individual ent
  3. Describe your personal feature, its Firestore path and fields, and which line of code reads its data.
 
 My personal feature is Recently Viewed Vendors, which holds information about vendors viewed by each signed-in student. This data is kept in the Firestore path recent/{uid}. The document ID for this feature is the UID of a user registered on Firebase. Each document holds information about vendor IDs and their names in the vendors array as well as updatedAt. My feature has a maximum of five vendors. The newest vendor always goes first, and there are no duplicates. subscribeToRecentVendors() retrieves this data with the help of the onSnapshot() listener. It allows changing the data without reloading the page. The code for reading the vendor list is snapshot.data().vendors ?? [] from src/services/recent.js.
+
+
+# Week 7
+
+## 1. Explain one Firestore Security Rule line by line
+
+The rule I chose is the order creation rule from my `firestore.rules`:
+
+```javascript
+allow create: if signedIn() &&
+  request.resource.data.studentUid == request.auth.uid &&
+  request.resource.data.status == 'Received' &&
+  request.resource.data.vendorOwnerUid == vendorOwner(request.resource.data.vendorId);
+```
+
+This rule allows a signed-in student to create an order only when the `studentUid` matches their own Firebase Authentication UID. The `status` must be `Received` when the order is first created. The `vendorOwnerUid` must also match the actual owner of the selected vendor according to the vendor document in Firestore. These conditions prevent users from creating orders under another student's identity or assigning an order to an incorrect vendor owner. If any condition fails, Firestore rejects the request.
+
+## 2. Who can read and write users, vendors, menu and orders?
+
+For the `users` collection, users can read and update their own profiles, but they cannot change their own roles. Admins can read, update and delete user profiles, while new users can only create their own profiles with the student role. For the `vendors` collection, everyone can read approved vendors, while admins and the vendor owner have additional access; only admins or signed-in users applying for themselves can create vendor documents. For the `menu` collection, anyone can read menu items, but only the vendor owner or an admin can write, update or delete them. For the `orders` collection, students can read their own orders, vendor owners can read orders belonging to them, and admins can read all orders. Students can create their own orders and cancel eligible orders or change pickup times under the specified conditions, while vendor owners can update order statuses.
+
+## 3. Why is hiding vendor buttons in React not enough?
+
+Hiding vendor buttons in React is not enough because the frontend only controls what users can see on the screen. A student could still try to access Firestore directly or send requests without using the application's buttons. Firestore Security Rules provide server-side protection by checking the user's authentication, role, ownership and requested changes before allowing an operation. For example, only the actual vendor owner or an admin can modify menu items, so a student cannot change a menu price just by bypassing the React interface. This makes Firestore Security Rules an important part of protecting the CampusEats data.
