@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore'
 
 import { db } from '../firebase.js'
+import { updateRecentVendors } from '../features.js'
 
 // Save a recently viewed vendor for the signed-in user.
 export async function addRecentVendor(uid, vendor) {
@@ -18,18 +19,24 @@ export async function addRecentVendor(uid, vendor) {
     ? snapshot.data().vendors ?? []
     : []
 
-  const updated = [
-    {
-      id: vendor.id,
-      name: vendor.name,
-    },
-    ...existing.filter((item) => item.id !== vendor.id),
-  ].slice(0, 5)
+  const updated = updateRecentVendors(existing, vendor)
 
   await setDoc(
     recentRef,
     {
       vendors: updated,
+      updatedAt: serverTimestamp(),
+    },
+    { merge: true },
+  )
+}
+
+// Clear recently viewed vendors for the signed-in user.
+export async function clearRecentVendors(uid) {
+  await setDoc(
+    doc(db, 'recent', uid),
+    {
+      vendors: [],
       updatedAt: serverTimestamp(),
     },
     { merge: true },

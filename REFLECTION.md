@@ -55,3 +55,17 @@ For the `users` collection, users can read and update their own profiles, but th
 ## 3. Why is hiding vendor buttons in React not enough?
 
 Hiding vendor buttons in React is not enough because the frontend only controls what users can see on the screen. A student could still try to access Firestore directly or send requests without using the application's buttons. Firestore Security Rules provide server-side protection by checking the user's authentication, role, ownership and requested changes before allowing an operation. For example, only the actual vendor owner or an admin can modify menu items, so a student cannot change a menu price just by bypassing the React interface. This makes Firestore Security Rules an important part of protecting the CampusEats data.
+
+# Week 8 Reflection
+
+### 1. List your tests (at least 3). For each: what it checks, and what bug it would catch.
+
+I created three test files using Vitest and React Testing Library. The `validation.test.js` file checks whether checkout information is valid, whether missing fields are detected, and whether pickup times outside the allowed hours are rejected. It would catch bugs such as accepting incomplete checkout information or invalid pickup times. The `MenuItemCard.test.jsx` file checks whether menu item details are displayed correctly, whether the Add to Cart button works, and whether unavailable items have a disabled button. It would catch problems with menu item information or incorrect button behaviour. The `ProtectedRoute.test.jsx` file checks whether guests are redirected to the login page and authenticated users can access protected pages. It would catch authentication and access-control problems. All three test files passed, with a total of eight passing tests.
+
+### 2. Your deployment: the steps you ran, your live URL, and one problem you hit with its fix.
+
+I deployed CampusEats using Firebase Hosting. First, I logged in using Firebase CLI and selected my existing Firebase project, `campuseats-2410509`. I configured the public directory as `dist`, enabled the single-page application rewrite, and disabled automatic GitHub deployment. I also updated `firebase.json` to include the Firestore security rules configuration. After running `npm run build`, I deployed the application using `firebase deploy`. My live website is https://campuseats-2410509.web.app. During initialization, I initially selected the wrong options for SPA rewriting and GitHub deployment, so I cancelled the setup and initialized Hosting again with the correct settings.
+
+### 3. One decision from Weeks 5–8 you would make differently now, and why.
+
+One decision I would make differently is to organise and capture my project evidence earlier instead of waiting until the end of the development process. During the project, I focused mainly on completing the application features and making sure they worked correctly. As a result, I had to revisit earlier work to capture missing Firestore, order, and personal feature screenshots. If I could do it again, I would maintain an evidence checklist after completing each lab. This would make preparing the M2 report easier and reduce the risk of missing important documentation. I also learned that testing and documenting each feature throughout development are just as important as implementing the feature itself.

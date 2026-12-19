@@ -44,13 +44,37 @@ I kept the suggested Firebase Authentication structure, including AuthProvider, 
 ChatGPT initially treated my Recently Viewed Vendors feature as something that needed to be implemented and tested again. However, my earlier project already contained the basic feature. I asked ChatGPT to check my uploaded ZIP file again, and it identified that the existing implementation was already working. We then focused only on the additional Week 5 requirement of storing recently viewed vendors separately for each user.
 
 ## Week 6
-- Tool(s):None
+- Tool(s):ChatGPT
+
 - What I asked for:
+I asked ChatGPT to help me work with Firestore for my CampusEats project. I needed help understanding and managing vendor documents, menu subcollections and order documents. I also asked for guidance on checking Firestore data and testing security rules to make sure users could only access the data they were allowed to access. I also needed help with my Recently Viewed Vendors feature and its Firestore data.
+
 - What I kept, changed or rejected, and why:
+I kept the explanations and step-by-step guidance for navigating Firestore collections and documents because they helped me understand how CampusEats stores vendor, menu, order and recently viewed data. I also used the guidance to inspect my Firestore documents and check whether the data matched what was displayed in the application. I followed the security rules testing guidance to understand how to check allowed and denied access.
+
 - One thing the AI got wrong and how I fixed it:
+Some of the initial guidance needed to be checked against my actual Firestore structure. I inspected my existing collections and documents in Firebase Console and followed the structure already used by my project instead of blindly applying suggestions that did not match it.
 
 ## Week 7
 - Tool(s):ChatGPT
-- What I asked for:I asked ChatGPT to help me implement the Week 7 CampusEats features. These included user profiles and roles, vendor applications, admin approval, vendor dashboards, menu management, order management and Firestore Security Rules. I also needed help connecting these features with my existing Firebase Authentication and Firestore implementation. I asked for help setting up different test accounts to check the student, vendor and admin roles.
-- What I kept, changed or rejected, and why:I kept the suggested implementation for user profiles, role-based routing, vendor applications and admin approval. I also used the suggested vendor dashboard and menu management structure to allow vendors to manage their shops and menu items. For order management, I kept the implementation that allowed vendors to view incoming orders and update their status. I also added Firestore Security Rules to control access based on user roles and ownership. I adjusted the vendor ownership information in Firestore so my second test account could manage its assigned shop while my main account remained an admin.
-- One thing the AI got wrong and how I fixed it:ChatGPT's initial troubleshooting did not immediately identify that the vendor dashboard issue was caused by the shop's ownerUid not matching the second test account's Firebase Authentication UID. I checked the vendor document in Firestore and corrected the ownerUid to match the second account. After that, the vendor dashboard displayed the correct shop.
+
+- What I asked for:
+I asked ChatGPT to help me implement the Week 7 CampusEats features. These included user profiles and roles, vendor applications, admin approval, vendor dashboards, menu management, order management and Firestore Security Rules. I also needed help connecting these features with my existing Firebase Authentication and Firestore implementation. I asked for help setting up different test accounts to check the student, vendor and admin roles.
+
+- What I kept, changed or rejected, and why:
+I kept the suggested implementation for user profiles, role-based routing, vendor applications and admin approval. I also used the suggested vendor dashboard and menu management structure to allow vendors to manage their shops and menu items. For order management, I kept the implementation that allowed vendors to view incoming orders and update their status. I also added Firestore Security Rules to control access based on user roles and ownership. I adjusted the vendor ownership information in Firestore so my second test account could manage its assigned shop while my main account remained an admin.
+
+- One thing the AI got wrong and how I fixed it:
+ChatGPT's initial troubleshooting did not immediately identify that the vendor dashboard issue was caused by the shop's ownerUid not matching the second test account's Firebase Authentication UID. I checked the vendor document in Firestore and corrected the ownerUid to match the second account. After that, the vendor dashboard displayed the correct shop.
+
+## Week 8
+- Tool(s):ChatGPT
+
+- What I asked for:
+I asked ChatGPT to help me complete the Week 8 performance, testing and Firebase Hosting tasks for CampusEats. I needed help using React.memo, useCallback and useMemo, lazy loading pages with React.lazy and Suspense, setting up Vitest and React Testing Library, writing tests for checkout validation, MenuItemCard and ProtectedRoute, and deploying my application using Firebase Hosting. I also asked for help preparing the required M2 screenshots and reflection answers.
+
+- What I kept, changed or rejected, and why:
+I kept the suggested performance improvements because they helped reduce unnecessary component rendering and split some pages into separate loading chunks. I used Vitest and React Testing Library to create three test files covering checkout validation, menu item behaviour and protected routes. I also followed the Firebase Hosting setup guidance, using the dist folder as the public directory and enabling the single-page application rewrite. I updated firebase.json to include my Firestore security rules configuration. I kept the final deployment at https://campuseats-2410509.web.app.
+
+- One thing the AI got wrong and how I fixed it:
+During the checkout validation testing exercise, ChatGPT initially confused the pickup time values I needed to change for the intentional bug demonstration. I decided to stop that exercise and restore the original validation rule instead of keeping the temporary change. I then ran the test suite again and confirmed that all three test files and eight tests passed.
