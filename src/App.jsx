@@ -5,6 +5,7 @@ import { CartProvider } from './context/CartProvider.jsx'
 
 import Layout from './components/Layout.jsx'
 import ProtectedRoute from './components/ProtectedRoute.jsx'
+import RoleRoute from './components/RoleRoute.jsx'
 
 import HomePage from './pages/HomePage.jsx'
 import VendorPage from './pages/VendorPage.jsx'
@@ -14,6 +15,9 @@ import NotFoundPage from './pages/NotFoundPage.jsx'
 import LoginPage from './pages/LoginPage.jsx'
 import RegisterPage from './pages/RegisterPage.jsx'
 import SeedPage from './pages/SeedPage.jsx'
+import BecomeVendorPage from './pages/BecomeVendorPage.jsx'
+import AdminPage from './pages/AdminPage.jsx'
+import DashboardPage from './pages/DashboardPage.jsx'
 
 function App() {
   return (
@@ -27,12 +31,32 @@ function App() {
               <Route path="vendor/:id" element={<VendorPage />} />
               <Route path="login" element={<LoginPage />} />
               <Route path="register" element={<RegisterPage />} />
-              {import.meta.env.DEV && <Route path="seed" element={<SeedPage />} />}
+
               {/* Protected pages */}
               <Route element={<ProtectedRoute />}>
                 <Route path="cart" element={<CartPage />} />
                 <Route path="orders" element={<OrdersPage />} />
+
+                {/* Week 7: Students can apply to become vendors. */}
+                <Route path="become-vendor" element={<BecomeVendorPage />} />
               </Route>
+
+              {/* Week 7: Vendor-only dashboard. */}
+              <Route element={<RoleRoute roles={['vendor']} />}>
+                <Route path="dashboard" element={<DashboardPage />} />
+              </Route>
+
+              {/* Week 7: Admin-only pages. */}
+              <Route element={<RoleRoute roles={['admin']} />}>
+                <Route path="admin" element={<AdminPage />} />
+              </Route>
+
+              {/* Week 7: Seed page is only available to admins in development. */}
+              {import.meta.env.DEV && (
+                <Route element={<RoleRoute roles={['admin']} />}>
+                  <Route path="seed" element={<SeedPage />} />
+                </Route>
+              )}
 
               {/* Unknown routes */}
               <Route path="*" element={<NotFoundPage />} />

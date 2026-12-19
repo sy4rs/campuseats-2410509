@@ -25,7 +25,12 @@ function VendorPage() {
   if (!vendor) return <p>Vendor not found. <Link to="/">Back to vendors</Link></p>
 
   // Each cart line must know its vendor, so orders can be split per vendor.
-  const items = menu.map((item) => ({ ...item, vendorName: vendor.name }))
+  // Week 7: carry the vendor owner's UID onto each item for order tracking.
+  const items = menu.map((item) => ({
+    ...item,
+    vendorName: vendor.name,
+    vendorOwnerUid: vendor.ownerUid ?? null,
+  }))
 
   return (
     <section>

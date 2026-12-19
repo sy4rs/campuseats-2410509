@@ -12,23 +12,76 @@ import {
 
 import { auth } from '../firebase.js'
 import { AuthContext } from './auth-context.js'
+import {
+  ensureUserProfile,
+  subscribeToProfile,
+} from '../services/users.js'
 
 export function AuthProvider({ children }) {
   // Stores the currently signed-in Firebase user.
   const [user, setUser] = useState(null)
 
-  // Wait until Firebase checks the user's authentication status.
+  // Stores the user's Firestore profile, including their role.
+  const [profile, setProfile] = useState(null)
+
+  // Wait until Firebase checks authentication and loads the profile.
   const [loading, setLoading] = useState(true)
+
+  const [profileError, setProfileError] = useState(null)
 
   // Listen for login and logout changes.
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    let unsubscribeProfile = () => {}
+    let active = true
+
+    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+      unsubscribeProfile()
+      unsubscribeProfile = () => {}
+
       setUser(firebaseUser)
-      setLoading(false)
+      setProfile(null)
+      setProfileError(null)
+
+      if (!firebaseUser) {
+        setLoading(false)
+        return
+      }
+
+      setLoading(true)
+
+      try {
+        // Create a student profile if this is the user's first login.
+        await ensureUserProfile(firebaseUser)
+
+        if (!active) return
+
+        // Listen for changes to the user's Firestore profile and role.
+        unsubscribeProfile = subscribeToProfile(
+          firebaseUser.uid,
+          (data) => {
+            if (!active) return
+            setProfile(data)
+            setLoading(false)
+          },
+          (err) => {
+            if (!active) return
+            setProfileError(err.message)
+            setLoading(false)
+          },
+        )
+      } catch (err) {
+        if (!active) return
+        setProfileError(err.message)
+        setLoading(false)
+      }
     })
 
     // Stop listening when the provider unmounts.
-    return unsubscribe
+    return () => {
+      active = false
+      unsubscribeAuth()
+      unsubscribeProfile()
+    }
   }, [])
 
   // Register a new account with a display name.
@@ -39,12 +92,15 @@ export function AuthProvider({ children }) {
       password
     )
 
-    // Save the user's display name in Firebase.
+    // Save the user's display name in Firebase Authentication.
     await updateProfile(credential.user, {
       displayName: name,
     })
 
-    setUser({ ...credential.user, displayName: name })
+    // Create the Firestore profile with the student role.
+    await ensureUserProfile(credential.user, name)
+
+    setUser(credential.user)
   }
 
   // Log in using email and password.
@@ -62,10 +118,13 @@ export function AuthProvider({ children }) {
     return signOut(auth)
   }
 
-  // Make authentication data available to the application.
+  // Make authentication and role data available to the application.
   const value = {
     user,
+    profile,
+    role: profile?.role ?? null,
     loading,
+    profileError,
     register,
     login,
     loginWithGoogle,

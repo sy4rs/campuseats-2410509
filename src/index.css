@@ -219,3 +219,10 @@ start; }
   padding: 0.3rem 0.8rem;
   font-size: 0.85rem;
 }
+
+.menu-photo {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 8px;
+}
